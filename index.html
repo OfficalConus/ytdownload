@@ -4,44 +4,189 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YouTube Downloader</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 20px;
+    background: #f5f5f5;
+    color: #222;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .section {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    margin-bottom: 8px;
+  }
+  input[type="text"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    background: #fff;
+    color: #222;
+    box-sizing: border-box;
+  }
+  input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: #888;
+  }
+  select {
+    width: auto;
+    min-width: 100px;
+  }
+  .format-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .format-row label {
+    font-size: 14px;
+    color: #555;
+  }
+  #customFormatWrap {
+    margin-top: 8px;
+  }
+  #customFormatWrap input {
+    width: 200px;
+  }
+  #videoInfo {
+    display: none;
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  #videoInfo.visible {
+    display: flex;
+    gap: 12px;
+  }
+  #videoInfo img {
+    width: 160px;
+    flex-shrink: 0;
+  }
+  #videoInfo .details {
+    flex: 1;
+    min-width: 0;
+  }
+  #videoInfo h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    line-height: 1.3;
+  }
+  #videoInfo p {
+    font-size: 13px;
+    color: #666;
+    margin: 0;
+  }
+  .action-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  button {
+    padding: 8px 20px;
+    font-size: 14px;
+    background: #eee;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    color: #222;
+  }
+  button:hover {
+    background: #ddd;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .progress-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  progress {
+    flex: 1;
+    height: 16px;
+    max-width: 250px;
+  }
+  #progressText {
+    font-size: 13px;
+    color: #555;
+    min-width: 32px;
+  }
+  #log {
+    background: #fff;
+    border: 1px solid #ddd;
+    height: 120px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    font-family: 'Menlo', 'Consolas', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+</style>
 </head>
 <body>
 
-<h2>YouTube Downloader</h2>
+<h1>YouTube Downloader</h1>
 
-<fieldset>
-  <legend>Video URL</legend>
-  <input type="text" id="urlInput" placeholder="Paste YouTube URL..." style="width:100%" />
-</fieldset>
-
-<fieldset>
-  <legend>Format</legend>
-  <label>Choose: <select id="formatSelect">
-    <option value="mp3">mp3</option>
-    <option value="mp4" selected>mp4</option>
-    <option value="wav">wav</option>
-    <option value="custom">Other...</option>
-  </select></label>
-  <div id="customFormatWrap" style="display:none;margin-top:4px">
-    <input type="text" id="customFormat" placeholder="enter extension (e.g. m4a)" />
-  </div>
-</fieldset>
-
-<div id="videoInfo" style="display:none">
-  <img id="thumbnail" src="" alt="" style="max-width:200px" />
-  <p><b id="videoTitle">—</b></p>
-  <p id="videoMeta">—</p>
+<div class="section">
+  <div class="section-title">Video URL</div>
+  <input type="text" id="urlInput" placeholder="Paste YouTube URL..." />
 </div>
 
-<p>
-  <button id="downloadBtn">Download</button>
-  &nbsp;
-  <progress id="progressBar" value="0" max="100" style="width:200px"></progress>
-  <span id="progressText">0%</span>
-</p>
+<div class="section">
+  <div class="section-title">Format</div>
+  <div class="format-row">
+    <label>Choose:</label>
+    <select id="formatSelect">
+      <option value="mp3">mp3</option>
+      <option value="mp4" selected>mp4</option>
+      <option value="wav">wav</option>
+      <option value="custom">Other...</option>
+    </select>
+  </div>
+  <div id="customFormatWrap" style="display:none">
+    <input type="text" id="customFormat" placeholder="enter extension (e.g. m4a)" />
+  </div>
+</div>
 
-<hr>
-<pre id="log" style="height:120px;overflow:auto;border:1px solid;padding:4px;font-size:12px"></pre>
+<div id="videoInfo">
+  <img id="thumbnail" src="" alt="" />
+  <div class="details">
+    <h3 id="videoTitle">—</h3>
+    <p id="videoMeta">—</p>
+  </div>
+</div>
+
+<div class="action-row">
+  <button id="downloadBtn">Download</button>
+  <div class="progress-area">
+    <progress id="progressBar" value="0" max="100"></progress>
+    <span id="progressText">0%</span>
+  </div>
+</div>
+
+<div id="log"></div>
 
 <script>
 const API_BASE = 'https://ytdl.openutils.net';
@@ -106,7 +251,7 @@ async function fetchInfo() {
     const dur = data.duration ? formatDuration(data.duration) : '—';
     const size = data.filesize_mb ? data.filesize_mb.toFixed(1) + ' MB' : '—';
     videoMeta.textContent = 'Duration: ' + dur + '  |  Size: ~' + size;
-    videoInfo.style.display = 'block';
+    videoInfo.classList.add('visible');
 
     log('Found: ' + data.title);
     log('Duration: ' + dur + ' | Size: ~' + size);
@@ -117,7 +262,7 @@ async function fetchInfo() {
     log('Error: ' + e.message);
     downloadBtn.disabled = false;
     downloadBtn.textContent = 'Download';
-    videoInfo.style.display = 'none';
+    videoInfo.classList.remove('visible');
   }
 }
 
