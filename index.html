@@ -4,226 +4,79 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YouTube Downloader</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    background: #1a1a2e; color: #e0e0e0;
-    display: flex; justify-content: center; align-items: center;
-    min-height: 100vh; padding: 20px;
-  }
-  .window {
-    background: #16213e; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,.4);
-    width: 100%; max-width: 640px; overflow: hidden;
-  }
-  .titlebar {
-    background: #0f3460; padding: 14px 20px; font-size: 16px; font-weight: 600;
-    display: flex; align-items: center; gap: 10px;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-  }
-  .titlebar svg { width: 20px; height: 20px; fill: #e94560; flex-shrink: 0; }
-  .body { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-  .group {
-    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
-    border-radius: 8px; padding: 12px 14px;
-  }
-  .group-label {
-    font-size: 12px; font-weight: 600; text-transform: uppercase;
-    letter-spacing: .5px; color: #8a8a9a; margin-bottom: 8px;
-  }
-  .group-body { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .group-body input, .group-body select {
-    flex: 1; min-width: 0;
-  }
-  input, select {
-    background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.1);
-    border-radius: 6px; padding: 8px 12px; color: #e0e0e0; font-size: 14px;
-    outline: none; transition: border-color .2s;
-  }
-  input:focus, select:focus { border-color: #e94560; }
-  input::placeholder { color: #6a6a7a; }
-  input[readonly] { opacity: .7; cursor: default; }
-  select { cursor: pointer; appearance: auto; }
-  .format-group { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-  .format-group label { font-size: 13px; color: #aaa; white-space: nowrap; }
-  .format-group select { flex: 0 0 auto; min-width: 90px; }
-  .format-custom { display: none; }
-  .format-custom.visible { display: block; width: 100%; margin-top: 8px; }
-  .format-custom input { width: 100%; }
-  .row { display: flex; gap: 10px; align-items: center; }
-  .row .btn {
-    flex-shrink: 0; padding: 8px 16px; font-size: 13px;
-    background: rgba(255,255,255,.06); color: #ccc;
-    border: 1px solid rgba(255,255,255,.1); border-radius: 6px;
-    cursor: pointer; transition: all .15s; white-space: nowrap;
-  }
-  .row .btn:hover { background: rgba(255,255,255,.12); color: #fff; }
-  .btn-primary {
-    flex: 1; padding: 10px 24px; font-size: 15px; font-weight: 600;
-    background: #e94560; color: #fff; border: none; border-radius: 8px;
-    cursor: pointer; transition: all .15s;
-  }
-  .btn-primary:hover:not(:disabled) { background: #d63850; transform: translateY(-1px); }
-  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
-  .btn-primary.loading { pointer-events: none; }
-  .progress-wrap {
-    flex: 1; display: flex; align-items: center; gap: 10px;
-  }
-  .progress-bar {
-    flex: 1; height: 8px; background: rgba(255,255,255,.08); border-radius: 4px;
-    overflow: hidden;
-  }
-  .progress-bar .fill {
-    height: 100%; width: 0%; background: linear-gradient(90deg, #e94560, #ff6b81);
-    border-radius: 4px; transition: width .3s ease;
-  }
-  .progress-text { font-size: 13px; color: #aaa; min-width: 36px; text-align: right; }
-  .log {
-    background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.06);
-    border-radius: 8px; height: 120px; overflow-y: auto; padding: 10px 12px;
-    font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 12px;
-    line-height: 1.5; white-space: pre-wrap; word-break: break-all;
-  }
-  .log::-webkit-scrollbar { width: 5px; }
-  .log::-webkit-scrollbar-track { background: transparent; }
-  .log::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
-  .log .info { color: #8ab4f8; }
-  .log .success { color: #81c784; }
-  .log .error { color: #e57373; }
-  .log .warn { color: #ffb74d; }
-  .video-info {
-    display: none; gap: 12px; align-items: flex-start;
-    padding: 10px 12px; background: rgba(255,255,255,.03);
-    border-radius: 8px; margin-top: 4px;
-  }
-  .video-info.visible { display: flex; }
-  .video-info img {
-    width: 160px; border-radius: 6px; flex-shrink: 0;
-  }
-  .video-info .details { flex: 1; min-width: 0; }
-  .video-info .details h3 { font-size: 14px; margin-bottom: 4px; line-height: 1.3; }
-  .video-info .details p { font-size: 12px; color: #999; }
-  .quality-options { margin-top: 10px; }
-  .quality-options select { width: 100%; }
-  @media (max-width: 540px) {
-    .video-info { flex-direction: column; }
-    .video-info img { width: 100%; max-width: 320px; }
-    .row { flex-wrap: wrap; }
-    .row .btn { flex: 1; }
-  }
-</style>
 </head>
 <body>
 
-<div class="window">
-  <div class="titlebar">
-    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-    YouTube Downloader
+<h2>YouTube Downloader</h2>
+
+<fieldset>
+  <legend>Ссылка на видео</legend>
+  <input type="text" id="urlInput" placeholder="Вставьте URL YouTube..." style="width:100%" />
+</fieldset>
+
+<fieldset>
+  <legend>Формат</legend>
+  <label>Выберите: <select id="formatSelect">
+    <option value="mp3">mp3</option>
+    <option value="mp4" selected>mp4</option>
+    <option value="wav">wav</option>
+    <option value="custom">Другой...</option>
+  </select></label>
+  <div id="customFormatWrap" style="display:none;margin-top:4px">
+    <input type="text" id="customFormat" placeholder="введите расширение (например, m4a)" />
   </div>
+</fieldset>
 
-  <div class="body">
-    <!-- URL -->
-    <div class="group">
-      <div class="group-label">Ссылка на видео</div>
-      <div class="group-body">
-        <input type="text" id="urlInput" placeholder="Вставьте URL YouTube..." />
-      </div>
-    </div>
-
-    <!-- Format -->
-    <div class="group">
-      <div class="group-label">Формат</div>
-      <div class="group-body">
-        <label style="font-size:13px;color:#aaa">Выберите:</label>
-        <select id="formatSelect">
-          <option value="mp3">mp3</option>
-          <option value="mp4" selected>mp4</option>
-          <option value="wav">wav</option>
-          <option value="custom">Другой...</option>
-        </select>
-      </div>
-      <div class="format-custom" id="customFormatWrap">
-        <input type="text" id="customFormat" placeholder="введите расширение (например, m4a)" />
-      </div>
-    </div>
-
-    <!-- Video Info -->
-    <div class="video-info" id="videoInfo">
-      <img id="thumbnail" src="" alt="thumbnail" />
-      <div class="details">
-        <h3 id="videoTitle">—</h3>
-        <p id="videoMeta">—</p>
-        <div class="quality-options" id="qualityWrap" style="display:none">
-          <label style="font-size:12px;color:#999">Качество:</label>
-          <select id="qualitySelect"></select>
-        </div>
-      </div>
-    </div>
-
-    <!-- Download & Progress -->
-    <div class="row">
-      <button class="btn-primary" id="downloadBtn">Скачать</button>
-      <div class="progress-wrap">
-        <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
-        <span class="progress-text" id="progressText">0%</span>
-      </div>
-    </div>
-
-    <!-- Log -->
-    <div class="log" id="log"></div>
-  </div>
+<div id="videoInfo" style="display:none">
+  <img id="thumbnail" src="" alt="" style="max-width:200px" />
+  <p><b id="videoTitle">—</b></p>
+  <p id="videoMeta">—</p>
 </div>
+
+<p>
+  <button id="downloadBtn">Скачать</button>
+  &nbsp;
+  <progress id="progressBar" value="0" max="100" style="width:200px"></progress>
+  <span id="progressText">0%</span>
+</p>
+
+<hr>
+<pre id="log" style="height:120px;overflow:auto;border:1px solid;padding:4px;font-size:12px"></pre>
 
 <script>
 const API_BASE = 'https://ytdl.openutils.net';
 
-const $ = id => document.getElementById(id);
-const urlInput = $('urlInput');
-const formatSelect = $('formatSelect');
-const customFormatWrap = $('customFormatWrap');
-const customFormat = $('customFormat');
-const downloadBtn = $('downloadBtn');
-const progressFill = $('progressFill');
-const progressText = $('progressText');
-const logEl = $('log');
-const videoInfo = $('videoInfo');
-const thumbnail = $('thumbnail');
-const videoTitle = $('videoTitle');
-const videoMeta = $('videoMeta');
-const qualityWrap = $('qualityWrap');
-const qualitySelect = $('qualitySelect');
-
-let currentVideoId = null;
-let currentFormats = [];
+const urlInput = document.getElementById('urlInput');
+const formatSelect = document.getElementById('formatSelect');
+const customFormatWrap = document.getElementById('customFormatWrap');
+const customFormat = document.getElementById('customFormat');
+const downloadBtn = document.getElementById('downloadBtn');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const logEl = document.getElementById('log');
+const videoInfo = document.getElementById('videoInfo');
+const thumbnail = document.getElementById('thumbnail');
+const videoTitle = document.getElementById('videoTitle');
+const videoMeta = document.getElementById('videoMeta');
 
 formatSelect.addEventListener('change', () => {
-  customFormatWrap.classList.toggle('visible', formatSelect.value === 'custom');
+  customFormatWrap.style.display = formatSelect.value === 'custom' ? 'block' : 'none';
 });
 
-function log(msg, cls = 'info') {
-  const d = document.createElement('div');
-  d.className = cls;
-  d.textContent = msg;
-  logEl.appendChild(d);
+function log(msg) {
+  logEl.textContent += msg + '\n';
   logEl.scrollTop = logEl.scrollHeight;
 }
 
 function setProgress(pct) {
   const v = Math.min(100, Math.max(0, pct));
-  progressFill.style.width = v + '%';
+  progressBar.value = v;
   progressText.textContent = v + '%';
 }
 
 function extractVideoId(url) {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-    /^([a-zA-Z0-9_-]{11})$/
-  ];
-  for (const p of patterns) {
-    const m = url.match(p);
-    if (m) return m[1];
-  }
-  return null;
+  const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
 }
 
 function formatDuration(s) {
@@ -231,42 +84,40 @@ function formatDuration(s) {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const sec = Math.floor(s % 60);
-  if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
-  return `${m}:${String(sec).padStart(2,'0')}`;
+  if (h > 0) return h + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  return m + ':' + String(sec).padStart(2,'0');
 }
 
 async function fetchInfo() {
   const url = urlInput.value.trim();
-  const videoId = extractVideoId(url);
-  if (!videoId) { log('Неверная ссылка на YouTube', 'error'); return; }
+  if (!extractVideoId(url)) { log('Неверная ссылка на YouTube'); return; }
 
-  currentVideoId = videoId;
   downloadBtn.disabled = true;
   downloadBtn.textContent = 'Загрузка информации...';
-  log('Получение информации о видео...', 'info');
+  log('Получение информации о видео...');
 
   try {
-    const resp = await fetch(`${API_BASE}/api/info?url=${encodeURIComponent(url)}`);
-    if (!resp.ok) throw new Error(`API error: ${resp.status}`);
+    const resp = await fetch(API_BASE + '/api/info?url=' + encodeURIComponent(url));
+    if (!resp.ok) throw new Error('API error: ' + resp.status);
     const data = await resp.json();
 
-    thumbnail.src = data.thumbnail || `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+    thumbnail.src = data.thumbnail || 'https://i.ytimg.com/vi/' + extractVideoId(url) + '/mqdefault.jpg';
     videoTitle.textContent = data.title || '—';
     const dur = data.duration ? formatDuration(data.duration) : '—';
-    const size = data.filesize_mb ? `${data.filesize_mb.toFixed(1)} MB` : '—';
-    videoMeta.textContent = `Длительность: ${dur}  |  Размер: ~${size}`;
-    videoInfo.classList.add('visible');
+    const size = data.filesize_mb ? data.filesize_mb.toFixed(1) + ' MB' : '—';
+    videoMeta.textContent = 'Длительность: ' + dur + '  |  Размер: ~' + size;
+    videoInfo.style.display = 'block';
 
-    log(`✅ Найдено: ${data.title}`, 'success');
-    log(`Длительность: ${dur} | Размер: ~${size}`, 'info');
+    log('Найдено: ' + data.title);
+    log('Длительность: ' + dur + ' | Размер: ~' + size);
 
     downloadBtn.disabled = false;
     downloadBtn.textContent = 'Скачать';
   } catch (e) {
-    log(`Ошибка: ${e.message}`, 'error');
+    log('Ошибка: ' + e.message);
     downloadBtn.disabled = false;
     downloadBtn.textContent = 'Скачать';
-    videoInfo.classList.remove('visible');
+    videoInfo.style.display = 'none';
   }
 }
 
@@ -274,25 +125,22 @@ async function startDownload() {
   const url = urlInput.value.trim();
   const format = formatSelect.value === 'custom' ? customFormat.value.trim().toLowerCase() : formatSelect.value;
 
-  if (!url) { log('Введите ссылку на видео.', 'warn'); return; }
-  if (formatSelect.value === 'custom' && !format) { log('Введите расширение для формата.', 'warn'); return; }
+  if (!url) { log('Введите ссылку на видео.'); return; }
+  if (formatSelect.value === 'custom' && !format) { log('Введите расширение для формата.'); return; }
 
   downloadBtn.disabled = true;
   downloadBtn.textContent = 'Загрузка...';
   setProgress(0);
-  logEl.innerHTML = '';
-  log(`📥 Начинаем загрузку в формате ${format}...`, 'info');
+  logEl.textContent = '';
+  log('Начинаем загрузку в формате ' + format + '...');
 
   try {
-    let endpoint;
-    if (format === 'mp4') {
-      endpoint = `${API_BASE}/api/stream/video?url=${encodeURIComponent(url)}&fmt=mp4-720`;
-    } else {
-      endpoint = `${API_BASE}/api/stream?url=${encodeURIComponent(url)}`;
-    }
+    const endpoint = format === 'mp4'
+      ? API_BASE + '/api/stream/video?url=' + encodeURIComponent(url) + '&fmt=mp4-720'
+      : API_BASE + '/api/stream?url=' + encodeURIComponent(url);
 
     const resp = await fetch(endpoint);
-    if (!resp.ok) throw new Error(`API error: ${resp.status}`);
+    if (!resp.ok) throw new Error('API error: ' + resp.status);
 
     const reader = resp.body.getReader();
     const contentLength = +resp.headers.get('content-length') || 0;
@@ -304,30 +152,26 @@ async function startDownload() {
       if (done) break;
       chunks.push(value);
       received += value.length;
-      if (contentLength) {
-        setProgress(Math.round((received / contentLength) * 100));
-      } else {
-        setProgress(50);
-      }
+      setProgress(contentLength ? Math.round((received / contentLength) * 100) : 50);
     }
 
     setProgress(100);
 
     const blob = new Blob(chunks);
     const ext = format === 'mp4' ? 'mp4' : 'mp3';
-    const filename = `${videoTitle.textContent || 'video'}.${ext}`;
+    const filename = (videoTitle.textContent || 'video').replace(/[<>:"/\\|?*]/g, '_') + '.' + ext;
 
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = filename.replace(/[<>:"/\\|?*]/g, '_');
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(a.href);
 
-    log('✅ Загрузка успешно завершена!', 'success');
+    log('Загрузка успешно завершена!');
   } catch (e) {
-    log(`❌ Ошибка: ${e.message}`, 'error');
+    log('Ошибка: ' + e.message);
     setProgress(0);
   } finally {
     downloadBtn.disabled = false;
