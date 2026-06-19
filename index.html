@@ -161,7 +161,6 @@
     <select id="formatSelect">
       <option value="mp3">mp3</option>
       <option value="mp4" selected>mp4</option>
-      <option value="wav">wav</option>
       <option value="custom">Other...</option>
     </select>
   </div>
@@ -266,6 +265,19 @@ async function fetchInfo() {
   }
 }
 
+async function fetchWithRetry(url, retries = 3) {
+  for (let i = 1; i <= retries; i++) {
+    if (i > 1) {
+      log('Retrying... (attempt ' + i + '/' + retries + ')');
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    const resp = await fetch(url);
+    if (resp.ok) return resp;
+    if (resp.status !== 503 || i === retries) throw new Error('API error: ' + resp.status);
+    log('Service busy (503), retrying in 2s...');
+  }
+}
+
 async function startDownload() {
   const url = urlInput.value.trim();
   const format = formatSelect.value === 'custom' ? customFormat.value.trim().toLowerCase() : formatSelect.value;
@@ -284,11 +296,9 @@ async function startDownload() {
       ? API_BASE + '/api/stream/video?url=' + encodeURIComponent(url) + '&fmt=mp4-720'
       : API_BASE + '/api/stream?url=' + encodeURIComponent(url);
 
-    const resp = await fetch(endpoint);
-    if (!resp.ok) throw new Error('API error: ' + resp.status);
-
-    const reader = resp.body.getReader();
+    const resp = await fetchWithRetry(endpoint);
     const contentLength = +resp.headers.get('content-length') || 0;
+    const reader = resp.body.getReader();
     let received = 0;
     const chunks = [];
 
@@ -300,10 +310,12 @@ async function startDownload() {
       setProgress(contentLength ? Math.round((received / contentLength) * 100) : 50);
     }
 
+    if (received === 0) throw new Error('Downloaded file is empty (0 bytes)');
+
     setProgress(100);
 
-    const blob = new Blob(chunks);
     const ext = format === 'mp4' ? 'mp4' : 'mp3';
+    const blob = new Blob(chunks, { type: format === 'mp4' ? 'video/mp4' : 'audio/mpeg' });
     const filename = (videoTitle.textContent || 'video').replace(/[<>:"/\\|?*]/g, '_') + '.' + ext;
 
     const a = document.createElement('a');
