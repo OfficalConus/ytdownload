@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,20 +10,20 @@
 <h2>YouTube Downloader</h2>
 
 <fieldset>
-  <legend>Ссылка на видео</legend>
-  <input type="text" id="urlInput" placeholder="Вставьте URL YouTube..." style="width:100%" />
+  <legend>Video URL</legend>
+  <input type="text" id="urlInput" placeholder="Paste YouTube URL..." style="width:100%" />
 </fieldset>
 
 <fieldset>
-  <legend>Формат</legend>
-  <label>Выберите: <select id="formatSelect">
+  <legend>Format</legend>
+  <label>Choose: <select id="formatSelect">
     <option value="mp3">mp3</option>
     <option value="mp4" selected>mp4</option>
     <option value="wav">wav</option>
-    <option value="custom">Другой...</option>
+    <option value="custom">Other...</option>
   </select></label>
   <div id="customFormatWrap" style="display:none;margin-top:4px">
-    <input type="text" id="customFormat" placeholder="введите расширение (например, m4a)" />
+    <input type="text" id="customFormat" placeholder="enter extension (e.g. m4a)" />
   </div>
 </fieldset>
 
@@ -34,7 +34,7 @@
 </div>
 
 <p>
-  <button id="downloadBtn">Скачать</button>
+  <button id="downloadBtn">Download</button>
   &nbsp;
   <progress id="progressBar" value="0" max="100" style="width:200px"></progress>
   <span id="progressText">0%</span>
@@ -90,11 +90,11 @@ function formatDuration(s) {
 
 async function fetchInfo() {
   const url = urlInput.value.trim();
-  if (!extractVideoId(url)) { log('Неверная ссылка на YouTube'); return; }
+  if (!extractVideoId(url)) { log('Invalid YouTube URL'); return; }
 
   downloadBtn.disabled = true;
-  downloadBtn.textContent = 'Загрузка информации...';
-  log('Получение информации о видео...');
+  downloadBtn.textContent = 'Fetching info...';
+  log('Fetching video info...');
 
   try {
     const resp = await fetch(API_BASE + '/api/info?url=' + encodeURIComponent(url));
@@ -105,18 +105,18 @@ async function fetchInfo() {
     videoTitle.textContent = data.title || '—';
     const dur = data.duration ? formatDuration(data.duration) : '—';
     const size = data.filesize_mb ? data.filesize_mb.toFixed(1) + ' MB' : '—';
-    videoMeta.textContent = 'Длительность: ' + dur + '  |  Размер: ~' + size;
+    videoMeta.textContent = 'Duration: ' + dur + '  |  Size: ~' + size;
     videoInfo.style.display = 'block';
 
-    log('Найдено: ' + data.title);
-    log('Длительность: ' + dur + ' | Размер: ~' + size);
+    log('Found: ' + data.title);
+    log('Duration: ' + dur + ' | Size: ~' + size);
 
     downloadBtn.disabled = false;
-    downloadBtn.textContent = 'Скачать';
+    downloadBtn.textContent = 'Download';
   } catch (e) {
-    log('Ошибка: ' + e.message);
+    log('Error: ' + e.message);
     downloadBtn.disabled = false;
-    downloadBtn.textContent = 'Скачать';
+    downloadBtn.textContent = 'Download';
     videoInfo.style.display = 'none';
   }
 }
@@ -125,14 +125,14 @@ async function startDownload() {
   const url = urlInput.value.trim();
   const format = formatSelect.value === 'custom' ? customFormat.value.trim().toLowerCase() : formatSelect.value;
 
-  if (!url) { log('Введите ссылку на видео.'); return; }
-  if (formatSelect.value === 'custom' && !format) { log('Введите расширение для формата.'); return; }
+  if (!url) { log('Enter a video URL.'); return; }
+  if (formatSelect.value === 'custom' && !format) { log('Enter a format extension.'); return; }
 
   downloadBtn.disabled = true;
-  downloadBtn.textContent = 'Загрузка...';
+  downloadBtn.textContent = 'Downloading...';
   setProgress(0);
   logEl.textContent = '';
-  log('Начинаем загрузку в формате ' + format + '...');
+  log('Starting download as ' + format + '...');
 
   try {
     const endpoint = format === 'mp4'
@@ -169,13 +169,13 @@ async function startDownload() {
     document.body.removeChild(a);
     URL.revokeObjectURL(a.href);
 
-    log('Загрузка успешно завершена!');
+    log('Download complete!');
   } catch (e) {
-    log('Ошибка: ' + e.message);
+    log('Error: ' + e.message);
     setProgress(0);
   } finally {
     downloadBtn.disabled = false;
-    downloadBtn.textContent = 'Скачать';
+    downloadBtn.textContent = 'Download';
   }
 }
 
